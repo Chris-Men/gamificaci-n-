@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Verde - EcoCréditos</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Outfit', sans-serif; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(34, 197, 94, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(34, 197, 94, 0.6); }
+    }
+    
+    @keyframes leaf-fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(100px) rotate(360deg); opacity: 0; }
+    }
+    
+    @keyframes counter {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .counter-pop { animation: counter 0.3s ease-out; }
+    
+    .leaf-particle {
+      position: absolute;
+      animation: leaf-fall 4s ease-in-out infinite;
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+    
+    .badge-earned {
+      filter: none;
+      opacity: 1;
+    }
+    
+    .badge-locked {
+      filter: grayscale(100%);
+      opacity: 0.4;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 overflow-auto">
+  <div id="app-wrapper" class="w-full min-h-full relative"><!-- Floating Leaves Background -->
+   <div class="fixed inset-0 pointer-events-none overflow-hidden">
+    <div class="leaf-particle left-[10%] text-3xl" style="animation-delay: 0s;">
+     🍃
+    </div>
+    <div class="leaf-particle left-[30%] text-2xl" style="animation-delay: 1s;">
+     🌿
+    </div>
+    <div class="leaf-particle left-[50%] text-3xl" style="animation-delay: 2s;">
+     🍃
+    </div>
+    <div class="leaf-particle left-[70%] text-2xl" style="animation-delay: 0.5s;">
+     🌱
+    </div>
+    <div class="leaf-particle left-[90%] text-3xl" style="animation-delay: 1.5s;">
+     🍃
+    </div>
+   </div><!-- Header -->
+   <header class="relative z-10 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg pulse-glow"><span class="text-2xl">🌳</span>
+      </div>
+      <div>
+       <h1 id="main-title" class="text-2xl font-bold gradient-text">Campus Verde</h1>
+       <p id="subtitle" class="text-sm text-emerald-600 font-medium">Sistema de EcoCréditos</p>
+      </div>
+     </div>
+     <div class="flex items-center gap-4">
+      <div id="total-credits-display" class="glass-card px-4 py-2 rounded-full flex items-center gap-2"><span class="text-xl">🌱</span> <span id="header-credits" class="font-bold text-emerald-700">0</span> <span class="text-emerald-600 text-sm">EcoCréditos</span>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="relative z-10 px-6 pb-8">
+    <div class="max-w-6xl mx-auto"><!-- View Toggle -->
+     <div class="flex justify-center mb-8">
+      <div class="glass-card rounded-2xl p-1.5 flex gap-1"><button id="btn-dashboard" onclick="showView('dashboard')" class="px-6 py-2.5 rounded-xl font-semibold transition-all bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md"> 📊 Dashboard </button> <button id="btn-actions" onclick="showView('actions')" class="px-6 py-2.5 rounded-xl font-semibold transition-all text-emerald-700 hover:bg-emerald-100"> ⚡ Acciones </button> <button id="btn-ranking" onclick="showView('ranking')" class="px-6 py-2.5 rounded-xl font-semibold transition-all text-emerald-700 hover:bg-emerald-100"> 🏆 Ranking </button> <button id="btn-register" onclick="showView('register')" class="px-6 py-2.5 rounded-xl font-semibold transition-all text-emerald-700 hover:bg-emerald-100"> ➕ Registro </button>
+      </div>
+     </div><!-- Dashboard View -->
+     <div id="view-dashboard" class="space-y-6"><!-- Impact Stats -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+       <div class="glass-card rounded-3xl p-6 text-center transform hover:scale-105 transition-all">
+        <div class="text-4xl mb-2 float-animation">
+         🌲
+        </div>
+        <div id="trees-saved" class="text-3xl font-bold text-emerald-700">
+         0
+        </div>
+        <div class="text-emerald-600 text-sm font-medium">
+         Árboles Salvados
+        </div>
+       </div>
+       <div class="glass-card rounded-3xl p-6 text-center transform hover:scale-105 transition-all">
+        <div class="text-4xl mb-2 float-animation" style="animation-delay: 0.2s;">
+         📄
+        </div>
+        <div id="papers-saved" class="text-3xl font-bold text-emerald-700">
+         0
+        </div>
+        <div class="text-emerald-600 text-sm font-medium">
+         Hojas Ahorradas
+        </div>
+       </div>
+       <div class="glass-card rounded-3xl p-6 text-center transform hover:scale-105 transition-all">
+        <div class="text-4xl mb-2 float-animation" style="animation-delay: 0.4s;">
+         💨
+        </div>
+        <div id="co2-saved" class="text-3xl font-bold text-emerald-700">
+         0 kg
+        </div>
+        <div class="text-emerald-600 text-sm font-medium">
+         CO₂ Reducido
+        </div>
+       </div>
+       <div class="glass-card rounded-3xl p-6 text-center transform hover:scale-105 transition-all">
+        <div class="text-4xl mb-2 float-animation" style="animation-delay: 0.6s;">
+         👥
+        </div>
+        <div id="total-users" class="text-3xl font-bold text-emerald-700">
+         0
+        </div>
+        <div class="text-emerald-600 text-sm font-medium">
+         Participantes
+        </div>
+       </div>
+      </div><!-- Progress Ring & Badges -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6"><!-- Community Progress -->
+       <div class="glass-card rounded-3xl p-8">
+        <h3 class="text-xl font-bold text-emerald-800 mb-6 flex items-center gap-2"><span>🎯</span> Meta Semestral Comunitaria</h3>
+        <div class="flex items-center justify-center">
+         <div class="relative">
+          <svg class="w-48 h-48 progress-ring"><circle cx="96" cy="96" r="88" stroke="#e5e7eb" stroke-width="12" fill="none" /> <circle id="progress-circle" cx="96" cy="96" r="88" stroke="url(#gradient)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="553" /> <defs>
+            <lineargradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+             <stop offset="0%" stop-color="#22c55e" />
+             <stop offset="100%" stop-color="#16a34a" />
+            </lineargradient>
+           </defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center"><span id="progress-percent" class="text-4xl font-bold text-emerald-700">0%</span> <span class="text-emerald-600 text-sm">de 10,000 créditos</span>
+          </div>
+         </div>
+        </div>
+       </div><!-- Badges Collection -->
+       <div class="glass-card rounded-3xl p-8">
+        <h3 class="text-xl font-bold text-emerald-800 mb-6 flex items-center gap-2"><span>🏅</span> Insignias Disponibles</h3>
+        <div class="grid grid-cols-3 gap-4">
+         <div class="text-center p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-green-100">
+          <div class="text-5xl mb-2">
+           📱
+          </div>
+          <div class="font-semibold text-emerald-800 text-sm">
+           Estudiante Verde
+          </div>
+          <div class="text-xs text-emerald-600 mt-1">
+           50 entregas digitales
+          </div>
+         </div>
+         <div class="text-center p-4 rounded-2xl bg-gradient-to-br from-blue-50 to-cyan-100">
+          <div class="text-5xl mb-2">
+           ✍️
+          </div>
+          <div class="font-semibold text-emerald-800 text-sm">
+           Profe Paperless
+          </div>
+          <div class="text-xs text-emerald-600 mt-1">
+           100 firmas digitales
+          </div>
+         </div>
+         <div class="text-center p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-100">
+          <div class="text-5xl mb-2">
+           🏆
+          </div>
+          <div class="font-semibold text-emerald-800 text-sm">
+           Campeón Eco
+          </div>
+          <div class="text-xs text-emerald-600 mt-1">
+           1000 EcoCréditos
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Empty State -->
+      <div id="empty-dashboard" class="glass-card rounded-3xl p-12 text-center">
+       <div class="text-6xl mb-4">
+        🌱
+       </div>
+       <h3 class="text-2xl font-bold text-emerald-800 mb-2">¡Comienza tu viaje verde!</h3>
+       <p class="text-emerald-600 mb-6">Regístrate y empieza a ganar EcoCréditos con tus acciones sostenibles</p><button onclick="showView('register')" class="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all"> Registrarme Ahora </button>
+      </div>
+     </div><!-- Actions View -->
+     <div id="view-actions" class="hidden space-y-6">
+      <div id="no-user-actions" class="glass-card rounded-3xl p-12 text-center">
+       <div class="text-6xl mb-4">
+        🔐
+       </div>
+       <h3 class="text-2xl font-bold text-emerald-800 mb-2">Regístrate primero</h3>
+       <p class="text-emerald-600 mb-6">Necesitas una cuenta para registrar acciones sostenibles</p><button onclick="showView('register')" class="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-semibold rounded-xl shadow-lg"> Ir a Registro </button>
+      </div>
+      <div id="actions-content" class="hidden"><!-- User Selector -->
+       <div class="glass-card rounded-2xl p-4 mb-6"><label class="block text-emerald-700 font-semibold mb-2">Selecciona tu perfil:</label> <select id="user-selector" onchange="selectUser(this.value)" class="w-full p-3 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 outline-none bg-white"> <option value="">-- Selecciona usuario --</option> </select>
+       </div><!-- Selected User Stats -->
+       <div id="selected-user-stats" class="hidden glass-card rounded-3xl p-6 mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+         <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-3xl shadow-lg">
+           👤
+          </div>
+          <div>
+           <h3 id="selected-name" class="text-xl font-bold text-emerald-800">Usuario</h3>
+           <p id="selected-info" class="text-emerald-600">Facultad</p>
+          </div>
+         </div>
+         <div class="flex items-center gap-6">
+          <div class="text-center">
+           <div id="selected-credits" class="text-2xl font-bold text-emerald-700">
+            0
+           </div>
+           <div class="text-sm text-emerald-600">
+            EcoCréditos
+           </div>
+          </div>
+          <div id="selected-badges" class="flex gap-2"><!-- Badges will be inserted here -->
+          </div>
+         </div>
+        </div>
+       </div><!-- Action Cards -->
+       <h3 class="text-xl font-bold text-emerald-800 mb-4 flex items-center gap-2"><span>⚡</span> Registrar Acción Sostenible</h3>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><button onclick="registerAction('digital')" class="action-btn glass-card rounded-2xl p-6 text-left hover:shadow-xl transition-all group border-2 border-transparent hover:border-green-300">
+         <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-400 to-blue-500 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+           📤
+          </div>
+          <div class="flex-1">
+           <h4 class="font-bold text-emerald-800 text-lg">Entrega Digital</h4>
+           <p class="text-emerald-600 text-sm mb-2">Trabajo enviado por plataforma virtual</p>
+           <div class="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 rounded-full"><span class="text-emerald-700 font-bold">+10</span> <span class="text-emerald-600 text-sm">créditos</span>
+           </div>
+          </div>
+         </div></button> <button onclick="registerAction('qr')" class="action-btn glass-card rounded-2xl p-6 text-left hover:shadow-xl transition-all group border-2 border-transparent hover:border-green-300">
+         <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-400 to-purple-500 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+           📱
+          </div>
+          <div class="flex-1">
+           <h4 class="font-bold text-emerald-800 text-lg">Escaneo QR</h4>
+           <p class="text-emerald-600 text-sm mb-2">Material accedido mediante código QR</p>
+           <div class="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 rounded-full"><span class="text-emerald-700 font-bold">+5</span> <span class="text-emerald-600 text-sm">créditos</span>
+           </div>
+          </div>
+         </div></button> <button onclick="registerAction('signature')" class="action-btn glass-card rounded-2xl p-6 text-left hover:shadow-xl transition-all group border-2 border-transparent hover:border-green-300">
+         <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+           ✍️
+          </div>
+          <div class="flex-1">
+           <h4 class="font-bold text-emerald-800 text-lg">Firma Electrónica</h4>
+           <p class="text-emerald-600 text-sm mb-2">Documento firmado digitalmente</p>
+           <div class="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 rounded-full"><span class="text-emerald-700 font-bold">+15</span> <span class="text-emerald-600 text-sm">créditos</span>
+           </div>
+          </div>
+         </div></button> <button onclick="registerAction('platform')" class="action-btn glass-card rounded-2xl p-6 text-left hover:shadow-xl transition-all group border-2 border-transparent hover:border-green-300">
+         <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+           💻
+          </div>
+          <div class="flex-1">
+           <h4 class="font-bold text-emerald-800 text-lg">Uso de Plataforma</h4>
+           <p class="text-emerald-600 text-sm mb-2">Sesión activa en Classroom/Moodle</p>
+           <div class="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 rounded-full"><span class="text-emerald-700 font-bold">+8</span> <span class="text-emerald-600 text-sm">créditos</span>
+           </div>
+          </div>
+         </div></button>
+       </div>
+      </div>
+     </div><!-- Ranking View -->
+     <div id="view-ranking" class="hidden space-y-6"><!-- Faculty Ranking -->
+      <div class="glass-card rounded-3xl p-8">
+       <h3 class="text-xl font-bold text-emerald-800 mb-6 flex items-center gap-2"><span>🏛️</span> Ranking por Facultades</h3>
+       <div id="faculty-ranking" class="space-y-3"><!-- Faculty rankings will be inserted here -->
+       </div>
+      </div><!-- Individual Ranking -->
+      <div class="glass-card rounded-3xl p-8">
+       <h3 class="text-xl font-bold text-emerald-800 mb-6 flex items-center gap-2"><span>👑</span> Top Participantes</h3>
+       <div id="user-ranking" class="space-y-3">
+        <div class="text-center text-emerald-600 py-8">
+         <div class="text-4xl mb-2">
+          🏆
+         </div>
+         <p>Aún no hay participantes registrados</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Register View -->
+     <div id="view-register" class="hidden">
+      <div class="max-w-lg mx-auto">
+       <div class="glass-card rounded-3xl p-8">
+        <div class="text-center mb-8">
+         <div class="text-5xl mb-3">
+          🌱
+         </div>
+         <h2 class="text-2xl font-bold text-emerald-800">Únete a Campus Verde</h2>
+         <p class="text-emerald-600">Registra tu perfil y comienza a ganar EcoCréditos</p>
+        </div>
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-5">
+         <div><label class="block text-emerald-700 font-semibold mb-2">Nombre Completo</label> <input type="text" id="reg-name" required placeholder="Tu nombre" class="w-full p-4 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 outline-none transition-colors">
+         </div>
+         <div><label class="block text-emerald-700 font-semibold mb-2">Tipo de Usuario</label> <select id="reg-type" required class="w-full p-4 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 outline-none bg-white"> <option value="">Selecciona...</option> <option value="estudiante">🎓 Estudiante</option> <option value="docente">👨‍🏫 Docente</option> <option value="administrativo">💼 Administrativo</option> </select>
+         </div>
+         <div><label class="block text-emerald-700 font-semibold mb-2">Facultad</label> <select id="reg-faculty" required class="w-full p-4 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 outline-none bg-white"> <option value="">Selecciona tu facultad...</option> <option value="Ingeniería">🔧 Ingeniería</option> <option value="Ciencias">🔬 Ciencias</option> <option value="Humanidades">📚 Humanidades</option> <option value="Economía">📊 Economía</option> <option value="Derecho">⚖️ Derecho</option> <option value="Medicina">🏥 Medicina</option> <option value="Arquitectura">🏗️ Arquitectura</option> <option value="Artes">🎨 Artes</option> </select>
+         </div><button type="submit" id="register-btn" class="w-full py-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2"> <span>🌿</span> Registrarme </button>
+        </form>
+        <div id="register-message" class="hidden mt-4 p-4 rounded-xl text-center"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <div class="glass-card rounded-2xl px-6 py-4 shadow-2xl border-l-4 border-green-500 flex items-center gap-3"><span id="toast-icon" class="text-2xl">🌱</span>
+     <div>
+      <div id="toast-title" class="font-bold text-emerald-800">
+       ¡Acción registrada!
+      </div>
+      <div id="toast-message" class="text-emerald-600 text-sm">
+       +10 EcoCréditos
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      main_title: 'Campus Verde',
+      subtitle: 'Sistema de EcoCréditos',
+      background_color: '#ecfdf5',
+      surface_color: '#ffffff',
+      text_color: '#065f46',
+      primary_action: '#22c55e',
+      secondary_action: '#16a34a'
+    };
+
+    // Global state
+    let users = [];
+    let selectedUserId = null;
+    let currentView = 'dashboard';
+    let isLoading = false;
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+          document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+          
+          const customFont = config.font_family || 'Outfit';
+          document.body.style.fontFamily = `${customFont}, sans-serif`;
+          
+          if (config.font_size) {
+            document.documentElement.style.fontSize = `${config.font_size}px`;
+          }
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.primary_action || defaultConfig.primary_action,
+              set: (v) => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); }
+            },
+            {
+              get: () => config.secondary_action || defaultConfig.secondary_action,
+              set: (v) => { config.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || 'Outfit',
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || 16,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['subtitle', config.subtitle || defaultConfig.subtitle]
+        ])
+      });
+    }
+
+    // Data Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        users = data;
+        updateDashboard();
+        updateUserSelector();
+        updateRankings();
+        updateSelectedUserStats();
+      }
+    };
+
+    // Initialize Data SDK
+    async function initDataSdk() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+
+    // View Management
+    function showView(view) {
+      currentView = view;
+      const views = ['dashboard', 'actions', 'ranking', 'register'];
+      const buttons = ['btn-dashboard', 'btn-actions', 'btn-ranking', 'btn-register'];
+      
+      views.forEach((v, i) => {
+        const viewEl = document.getElementById(`view-${v}`);
+        const btnEl = document.getElementById(buttons[i]);
+        
+        if (v === view) {
+          viewEl.classList.remove('hidden');
+          btnEl.className = 'px-6 py-2.5 rounded-xl font-semibold transition-all bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md';
+        } else {
+          viewEl.classList.add('hidden');
+          btnEl.className = 'px-6 py-2.5 rounded-xl font-semibold transition-all text-emerald-700 hover:bg-emerald-100';
+        }
+      });
+
+      if (view === 'actions') {
+        updateActionsView();
+      }
+    }
+
+    // Update Dashboard Stats
+    function updateDashboard() {
+      const totalCredits = users.reduce((sum, u) => sum + (u.eco_credits || 0), 0);
+      const totalTrees = users.reduce((sum, u) => sum + (u.trees_saved || 0), 0);
+      const totalPapers = users.reduce((sum, u) => sum + ((u.digital_submissions || 0) * 5), 0);
+      const totalCO2 = (totalPapers * 0.005).toFixed(1);
+      
+      document.getElementById('header-credits').textContent = totalCredits.toLocaleString();
+      document.getElementById('trees-saved').textContent = totalTrees.toFixed(2);
+      document.getElementById('papers-saved').textContent = totalPapers.toLocaleString();
+      document.getElementById('co2-saved').textContent = `${totalCO2} kg`;
+      document.getElementById('total-users').textContent = users.length;
+      
+      // Update progress ring
+      const progress = Math.min((totalCredits / 10000) * 100, 100);
+      const circumference = 553;
+      const offset = circumference - (progress / 100) * circumference;
+      document.getElementById('progress-circle').style.strokeDashoffset = offset;
+      document.getElementById('progress-percent').textContent = `${Math.round(progress)}%`;
+      
+      // Show/hide empty state
+      const emptyState = document.getElementById('empty-dashboard');
+      if (users.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    }
+
+    // Update User Selector
+    function updateUserSelector() {
+      const selector = document.getElementById('user-selector');
+      const currentValue = selector.value;
+      
+      selector.innerHTML = '<option value="">-- Selecciona usuario --</option>';
+      users.forEach(user => {
+        const option = document.createElement('option');
+        option.value = user.__backendId;
+        option.textContent = `${user.user_name} (${user.faculty})`;
+        selector.appendChild(option);
+      });
+      
+      if (currentValue && users.find(u => u.__backendId === currentValue)) {
+        selector.value = currentValue;
+      }
+    }
+
+    // Update Actions View
+    function updateActionsView() {
+      const noUser = document.getElementById('no-user-actions');
+      const content = document.getElementById('actions-content');
+      
+      if (users.length === 0) {
+        noUser.classList.remove('hidden');
+        content.classList.add('hidden');
+      } else {
+        noUser.classList.add('hidden');
+        content.classList.remove('hidden');
+      }
+    }
+
+    // Select User
+    function selectUser(userId) {
+      selectedUserId = userId;
+      updateSelectedUserStats();
+    }
+
+    // Update Selected User Stats
+    function updateSelectedUserStats() {
+      const statsEl = document.getElementById('selected-user-stats');
+      
+      if (!selectedUserId) {
+        statsEl.classList.add('hidden');
+        return;
+      }
+      
+      const user = users.find(u => u.__backendId === selectedUserId);
+      if (!user) {
+        statsEl.classList.add('hidden');
+        return;
+      }
+      
+      statsEl.classList.remove('hidden');
+      document.getElementById('selected-name').textContent = user.user_name;
+      document.getElementById('selected-info').textContent = `${user.user_type} • ${user.faculty}`;
+      document.getElementById('selected-credits').textContent = user.eco_credits || 0;
+      
+      // Update badges
+      const badgesEl = document.getElementById('selected-badges');
+      badgesEl.innerHTML = '';
+      
+      if (user.badge_green) {
+        badgesEl.innerHTML += '<span class="text-2xl" title="Estudiante Verde">📱</span>';
+      }
+      if (user.badge_paperless) {
+        badgesEl.innerHTML += '<span class="text-2xl" title="Profe Paperless">✍️</span>';
+      }
+      if (user.badge_champion) {
+        badgesEl.innerHTML += '<span class="text-2xl" title="Campeón Eco">🏆</span>';
+      }
+    }
+
+    // Update Rankings
+    function updateRankings() {
+      // Faculty Ranking
+      const facultyStats = {};
+      users.forEach(user => {
+        if (!facultyStats[user.faculty]) {
+          facultyStats[user.faculty] = { credits: 0, users: 0 };
+        }
+        facultyStats[user.faculty].credits += user.eco_credits || 0;
+        facultyStats[user.faculty].users++;
+      });
+      
+      const sortedFaculties = Object.entries(facultyStats)
+        .sort((a, b) => b[1].credits - a[1].credits);
+      
+      const facultyRankingEl = document.getElementById('faculty-ranking');
+      
+      if (sortedFaculties.length === 0) {
+        facultyRankingEl.innerHTML = `
+          <div class="text-center text-emerald-600 py-8">
+            <div class="text-4xl mb-2">🏛️</div>
+            <p>Aún no hay datos de facultades</p>
+          </div>
+        `;
+      } else {
+        facultyRankingEl.innerHTML = sortedFaculties.map(([ faculty, stats ], index) => {
+          const medals = ['🥇', '🥈', '🥉'];
+          const medal = medals[index] || `#${index + 1}`;
+          const maxCredits = sortedFaculties[0][1].credits;
+          const percentage = maxCredits > 0 ? (stats.credits / maxCredits) * 100 : 0;
+          
+          return `
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-green-50 hover:from-emerald-100 hover:to-green-100 transition-colors">
+              <div class="text-2xl w-10 text-center">${medal}</div>
+              <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-semibold text-emerald-800">${faculty}</span>
+                  <span class="text-emerald-600 font-bold">${stats.credits.toLocaleString()} créditos</span>
+                </div>
+                <div class="h-2 bg-emerald-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-green-400 to-emerald-500 rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                </div>
+                <div class="text-xs text-emerald-600 mt-1">${stats.users} participante${stats.users !== 1 ? 's' : ''}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      // User Ranking
+      const sortedUsers = [...users].sort((a, b) => (b.eco_credits || 0) - (a.eco_credits || 0)).slice(0, 10);
+      const userRankingEl = document.getElementById('user-ranking');
+      
+      if (sortedUsers.length === 0) {
+        userRankingEl.innerHTML = `
+          <div class="text-center text-emerald-600 py-8">
+            <div class="text-4xl mb-2">🏆</div>
+            <p>Aún no hay participantes registrados</p>
+          </div>
+        `;
+      } else {
+        userRankingEl.innerHTML = sortedUsers.map((user, index) => {
+          const medals = ['🥇', '🥈', '🥉'];
+          const medal = medals[index] || `#${index + 1}`;
+          const badges = [];
+          if (user.badge_green) badges.push('📱');
+          if (user.badge_paperless) badges.push('✍️');
+          if (user.badge_champion) badges.push('🏆');
+          
+          return `
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-green-50">
+              <div class="text-2xl w-10 text-center">${medal}</div>
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-xl shadow-md">
+                ${user.user_type === 'docente' ? '👨‍🏫' : user.user_type === 'administrativo' ? '💼' : '🎓'}
+              </div>
+              <div class="flex-1">
+                <div class="font-semibold text-emerald-800">${user.user_name}</div>
+                <div class="text-sm text-emerald-600">${user.faculty}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${badges.length > 0 ? `<div class="flex gap-1">${badges.join('')}</div>` : ''}
+                <div class="text-right">
+                  <div class="font-bold text-emerald-700">${(user.eco_credits || 0).toLocaleString()}</div>
+                  <div class="text-xs text-emerald-600">créditos</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Handle Registration
+    async function handleRegister(event) {
+      event.preventDefault();
+      
+      if (isLoading) return;
+      
+      if (users.length >= 999) {
+        showMessage('register-message', '⚠️ Se ha alcanzado el límite máximo de usuarios', 'error');
+        return;
+      }
+      
+      const name = document.getElementById('reg-name').value.trim();
+      const type = document.getElementById('reg-type').value;
+      const faculty = document.getElementById('reg-faculty').value;
+      
+      if (!name || !type || !faculty) {
+        showMessage('register-message', 'Por favor completa todos los campos', 'error');
+        return;
+      }
+      
+      isLoading = true;
+      const btn = document.getElementById('register-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-spin">⏳</span> Registrando...';
+      
+      const newUser = {
+        user_name: name,
+        user_type: type,
+        faculty: faculty,
+        eco_credits: 0,
+        digital_submissions: 0,
+        qr_scans: 0,
+        e_signatures: 0,
+        trees_saved: 0,
+        badge_paperless: false,
+        badge_green: false,
+        badge_champion: false,
+        created_at: new Date().toISOString()
+      };
+      
+      const result = await window.dataSdk.create(newUser);
+      
+      isLoading = false;
+      btn.disabled = false;
+      btn.innerHTML = '<span>🌿</span> Registrarme';
+      
+      if (result.isOk) {
+        showMessage('register-message', '🎉 ¡Registro exitoso! Bienvenido a Campus Verde', 'success');
+        document.getElementById('register-form').reset();
+        setTimeout(() => showView('actions'), 1500);
+      } else {
+        showMessage('register-message', '❌ Error al registrar. Intenta nuevamente.', 'error');
+      }
+    }
+
+    // Register Action
+    async function registerAction(actionType) {
+      if (!selectedUserId || isLoading) return;
+      
+      const user = users.find(u => u.__backendId === selectedUserId);
+      if (!user) return;
+      
+      isLoading = true;
+      
+      const actionConfig = {
+        digital: { credits: 10, field: 'digital_submissions', icon: '📤', name: 'Entrega Digital' },
+        qr: { credits: 5, field: 'qr_scans', icon: '📱', name: 'Escaneo QR' },
+        signature: { credits: 15, field: 'e_signatures', icon: '✍️', name: 'Firma Electrónica' },
+        platform: { credits: 8, field: 'digital_submissions', icon: '💻', name: 'Uso de Plataforma' }
+      };
+      
+      const action = actionConfig[actionType];
+      
+      const updatedUser = { ...user };
+      updatedUser.eco_credits = (updatedUser.eco_credits || 0) + action.credits;
+      updatedUser[action.field] = (updatedUser[action.field] || 0) + 1;
+      updatedUser.trees_saved = ((updatedUser.digital_submissions || 0) * 5 * 0.0001).toFixed(4);
+      
+      // Check for badges
+      if ((updatedUser.digital_submissions || 0) >= 50 && !updatedUser.badge_green) {
+        updatedUser.badge_green = true;
+        showToast('🏅 ¡Nueva insignia!', 'Has desbloqueado "Estudiante Verde"');
+      }
+      if ((updatedUser.e_signatures || 0) >= 100 && !updatedUser.badge_paperless) {
+        updatedUser.badge_paperless = true;
+        showToast('🏅 ¡Nueva insignia!', 'Has desbloqueado "Profe Paperless"');
+      }
+      if ((updatedUser.eco_credits || 0) >= 1000 && !updatedUser.badge_champion) {
+        updatedUser.badge_champion = true;
+        showToast('🏅 ¡Nueva insignia!', 'Has desbloqueado "Campeón Eco"');
+      }
+      
+      const result = await window.dataSdk.update(updatedUser);
+      
+      isLoading = false;
+      
+      if (result.isOk) {
+        showToast(action.icon + ' ' + action.name, `+${action.credits} EcoCréditos`);
+        
+        // Animate the credit counter
+        const creditsEl = document.getElementById('selected-credits');
+        creditsEl.classList.add('counter-pop');
+        setTimeout(() => creditsEl.classList.remove('counter-pop'), 300);
+      }
+    }
+
+    // Show Toast
+    function showToast(title, message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-message').textContent = message;
+      
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    // Show Message
+    function showMessage(elementId, message, type) {
+      const el = document.getElementById(elementId);
+      el.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+      
+      if (type === 'success') {
+        el.classList.add('bg-green-100', 'text-green-800');
+      } else {
+        el.classList.add('bg-red-100', 'text-red-800');
+      }
+      
+      el.textContent = message;
+      
+      setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    // Initialize
+    initDataSdk();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ce5846706e20861',t:'MTc3MTE2NTk3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
